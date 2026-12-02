@@ -130,21 +130,20 @@ class PluginInfo(object):
             print("Plugin %s is not available for this Scipion %s yet" % (self.pipName, LAST_VERSION))
             return False
 
+        # What pip leaves in site-packages is named with "-" or "_" depending on pip, setuptools and whether the
+        # plugin has a pyproject.toml or only a setup.py ("scipion-em-x.egg-link", "scipion_em_x-1.0.dist-info",
+        # "__editable__.scipion_em_x-1.0.pth"): the check takes either
+        target = pipTarget(self.pipName)
         if self.pluginSourceUrl:
             if os.path.exists(self.pluginSourceUrl):
                 # install from dir in editable mode
                 installSrc = '-e %s' % self.pluginSourceUrl
-                target = "%s*" % self.pipName
-                if os.path.exists(os.path.join(self.pluginSourceUrl, 'pyproject.toml')):
-                    target = target.replace('-', '_')
             else:
                 # path doesn't exist, we assume is git and force install
                 installSrc = '--upgrade git+%s' % self.pluginSourceUrl
-                target = "%s*" % self.pipName.replace('-', '_')
         else:
             # install from pypi
             installSrc = "%s==%s" % (self.pipName, version)
-            target = "%s*" % self.pipName.replace('-', '_')
 
         cmd = PIP_CMD % {'installSrc': installSrc}
 
@@ -605,6 +604,11 @@ class PluginRepository(object):
         else:
             printStr = "List of available plugins in plugin repository inaccessible at this time."
         return printStr
+
+
+def pipTarget(pipName):
+    """ A glob of what pip installs for pipName, with "-" or "_" between its words: scipion[-_]em[-_]x* """
+    return "%s*" % re.sub(r"[-_]", "[-_]", pipName)
 
 
 def installBinsDefault():

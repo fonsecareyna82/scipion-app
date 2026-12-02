@@ -130,3 +130,19 @@ def test_conda_command_def_pipInstall_and_activate():
     assert conda.getCommands()[0][0] == (
         "conda activate myenv && python -m pip install -r requirements.txt"
     )
+
+
+
+def test_pipTarget_finds_either_separator(tmp_path):
+    """ What pip leaves for a plugin is found whether it names it with "-" or "_". """
+    import glob
+
+    from scipion.install.plugin_funcs import pipTarget
+
+    assert pipTarget("scipion-em-chimera") == "scipion[-_]em[-_]chimera*"
+    for name in ("scipion_em_chimera-4.0.1.dist-info", "scipion-em-relion.egg-link", "other"):
+        (tmp_path / name).write_text("")
+    found = lambda pipName: [os.path.basename(path) for path in glob.glob(str(tmp_path / pipTarget(pipName)))]
+    assert found("scipion-em-chimera") == ["scipion_em_chimera-4.0.1.dist-info"]
+    assert found("scipion_em_relion") == ["scipion-em-relion.egg-link"]
+    assert found("scipion-em-xmipp") == []
