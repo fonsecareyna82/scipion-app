@@ -47,7 +47,7 @@ from scipion.scripts.config import getConfigPathFromConfigFile, HOSTS
 from scipion.constants import MODE_UPDATE
 from scipion import __version__
 
-__nickname__ = "Eugenius"
+__nickname__ = "Flavius"
 
 # *********************  Helper functions *****************************
 
